@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, render_template, request
@@ -21,8 +22,40 @@ BASE_DIR = Path(__file__).resolve().parent
 DEMO_DIR = BASE_DIR / "demo_docs"
 MAX_REQUEST_BYTES = 25 * 1024 * 1024
 
+# Month -> (season class, short weather label used in the header chip)
+WEATHER_BY_MONTH = {
+    1: ("winter", "light snowfall"),
+    2: ("winter", "light snowfall"),
+    3: ("spring", "sunlight & drifting petals"),
+    4: ("spring", "sunlight & drifting petals"),
+    5: ("spring", "sunlight & drifting petals"),
+    6: ("summer", "golden sunlight"),
+    7: ("summer", "golden sunlight"),
+    8: ("summer", "golden sunlight"),
+    9: ("autumn", "falling leaves"),
+    10: ("winter", "light snowfall"),
+    11: ("winter", "light snowfall"),
+    12: ("winter", "light snowfall"),
+}
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
+
+
+def weather_for_month(month: int) -> tuple[str, str]:
+    """Return (season, label) for a month number (1-12)."""
+    return WEATHER_BY_MONTH[month]
+
+
+def describe_similarity(score: float) -> tuple[str, str]:
+    """Return a short, non-verdict heading and note for a similarity score."""
+    if score >= 0.75:
+        return "Strong overlap", "These documents share a large part of their vocabulary and phrasing."
+    if score >= 0.45:
+        return "Notable overlap", "There is a meaningful shared vocabulary worth a closer look."
+    if score >= 0.20:
+        return "Some overlap", "A few words, phrases, or word forms are shared."
+    return "Low overlap", "These documents mostly use different vocabulary."
 
 
 def load_demo_documents() -> list[Document]:
@@ -59,12 +92,24 @@ def render_index(
     error: str | None = None,
     status: int = 200,
 ):
+    now = datetime.now()
+    season, season_label = weather_for_month(now.month)
+    spotlight = None
+    if result is not None:
+        heading, note = describe_similarity(result.top_pair.score)
+        spotlight = {"heading": heading, "note": note, "pair": result.top_pair}
+
     return (
         render_template(
             "index.html",
             result=result,
+            spotlight=spotlight,
             error=error,
+            season=season,
+            season_label=season_label,
+            month_name=now.strftime("%B"),
             max_documents=MAX_DOCUMENTS,
+            max_file_bytes=MAX_FILE_BYTES,
             max_file_mb=MAX_FILE_BYTES // 1_000_000,
         ),
         status,

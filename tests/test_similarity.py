@@ -65,6 +65,35 @@ class CompareDocumentsTests(unittest.TestCase):
         )
         self.assertAlmostEqual(result.pairs[0].score, 1.0, places=6)
 
+    def test_related_text_scores_well_above_unrelated_text(self):
+        related = compare_documents(
+            [
+                Document(
+                    "a.txt",
+                    "Solar panels convert sunlight into electricity and lower household bills over time. "
+                    "They also reduce carbon emissions from power plants.",
+                ),
+                Document(
+                    "b.txt",
+                    "Solar panels turn sunlight into electricity and lower household power bills over time. "
+                    "They also cut carbon emissions from power plants.",
+                ),
+            ]
+        )
+        unrelated = compare_documents(
+            [
+                Document("a.txt", "The quiet brown fox slept beside the river bank all morning."),
+                Document("b.txt", "Investors welcomed lower inflation and steady interest rates today."),
+            ]
+        )
+        self.assertGreater(related.top_pair.score, 0.5)
+        self.assertLess(unrelated.top_pair.score, 0.05)
+        self.assertTrue(related.top_pair.shared_terms)
+        for term in related.top_pair.shared_terms:
+            self.assertIsInstance(term, str)
+            self.assertTrue(term)
+        self.assertIn("power", related.top_pair.shared_terms)
+
     def test_requires_at_least_two_documents(self):
         with self.assertRaisesRegex(ComparisonError, "at least 2"):
             compare_documents([Document("only.txt", "some words")])

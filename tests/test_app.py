@@ -4,8 +4,21 @@ from __future__ import annotations
 
 import io
 import unittest
+from datetime import datetime as real_datetime
+from unittest.mock import patch
 
-from app import MAX_REQUEST_BYTES, app
+from app import MAX_REQUEST_BYTES, app, weather_for_month
+
+
+def fixed_now(year: int, month: int, day: int = 15):
+    """Patch app.datetime so seasonal rendering can be tested in any month."""
+
+    class FixedDatetime(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(year, month, day, 10, 30)
+
+    return patch("app.datetime", FixedDatetime)
 
 
 class WebAppTests(unittest.TestCase):
@@ -25,11 +38,58 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Similarity Index", response.data)
         self.assertIn(b"Choose text files", response.data)
+        self.assertIn(b"Add another file", response.data)
+        self.assertIn(b"weather-canvas", response.data)
+        self.assertIn(b"weather.js", response.data)
 
     def test_static_assets_are_served(self):
-        for path in ("/static/style.css", "/static/app.js"):
+        for path in ("/static/style.css", "/static/app.js", "/static/weather.js"):
             with self.client.get(path) as response:
                 self.assertEqual(response.status_code, 200)
+
+    def test_seasons_and_winter_game_follow_the_month(self):
+        expected = {
+            1: ("winter", "light snowfall"),
+            2: ("winter", "light snowfall"),
+            3: ("spring", "sunlight & drifting petals"),
+            4: ("spring", "sunlight & drifting petals"),
+            5: ("spring", "sunlight & drifting petals"),
+            6: ("summer", "golden sunlight"),
+            7: ("summer", "golden sunlight"),
+            8: ("summer", "golden sunlight"),
+            9: ("autumn", "falling leaves"),
+            10: ("winter", "light snowfall"),
+            11: ("winter", "light snowfall"),
+            12: ("winter", "light snowfall"),
+        }
+        for month, (season, label) in expected.items():
+            with self.subTest(month=month):
+                self.assertEqual(weather_for_month(month), (season, label))
+                with fixed_now(2027, month):
+                    response = self.client.get("/")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(f'class="season-{season}"'.encode(), response.data)
+                self.assertIn(label.replace("&", "&amp;").encode(), response.data)
+                if season == "winter":
+                    self.assertIn(b'id="weather-game"', response.data)
+                    self.assertIn(b"Snow catcher", response.data)
+                    self.assertIn(b"Snow cleared!", response.data)
+                else:
+                    self.assertNotIn(b'id="weather-game"', response.data)
+
+    def test_march_to_september_uses_sunlight_or_leaves(self):
+        self.assertEqual(weather_for_month(3)[0], "spring")
+        self.assertEqual(weather_for_month(9), ("autumn", "falling leaves"))
+        self.assertEqual(weather_for_month(10), ("winter", "light snowfall"))
+        self.assertEqual(weather_for_month(2), ("winter", "light snowfall"))
+
+    def test_winter_page_does_not_render_game_for_other_seasons(self):
+        with fixed_now(2027, 7):
+            summer = self.client.get("/")
+        self.assertEqual(summer.status_code, 200)
+        self.assertIn(b"golden sunlight", summer.data)
+        self.assertNotIn(b'id="snow-pile"', summer.data)
+        self.assertNotIn(b'id="game-pop"', summer.data)
 
     def test_compare_uploaded_files(self):
         response = self.client.post(

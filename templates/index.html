@@ -7,18 +7,30 @@
   <meta name="description" content="Compare plain-text documents with TF-IDF and cosine similarity.">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="season-{{ season }}" data-season="{{ season }}">
+  <canvas id="weather-canvas" class="weather-canvas" aria-hidden="true"></canvas>
+  <div class="sun-glow" aria-hidden="true"></div>
+
   <div class="page">
     <header class="hero">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M5 17V9"></path>
-            <path d="M12 17V5"></path>
-            <path d="M19 17v-4"></path>
-          </svg>
-        </span>
-        <span class="brand-name">Similarity Index</span>
+        <div class="brand-id">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5 17V9"></path>
+              <path d="M12 17V5"></path>
+              <path d="M19 17v-4"></path>
+            </svg>
+          </span>
+          <span class="brand-name">Similarity Index</span>
+        </div>
+        <div class="weather-meta">
+          <span class="weather-chip" title="The backdrop follows the current month">
+            <span class="weather-dot" aria-hidden="true"></span>
+            {{ month_name }} <span class="weather-sep" aria-hidden="true">&middot;</span> {{ season_label }}
+          </span>
+          <span id="weather-score" class="weather-score" hidden></span>
+        </div>
       </div>
 
       <div class="hero-copy">
@@ -73,10 +85,11 @@
           <p class="limits">2-{{ max_documents }} files <span aria-hidden="true">&middot;</span> .txt <span aria-hidden="true">&middot;</span> UTF-8 <span aria-hidden="true">&middot;</span> up to {{ max_file_mb }} MB each</p>
         </div>
 
-        <form id="upload-form" class="upload-form" method="post" action="{{ url_for('compare') }}" enctype="multipart/form-data" data-max-files="{{ max_documents }}" data-max-bytes="1000000">
+        <form id="upload-form" class="upload-form" method="post" action="{{ url_for('compare') }}" enctype="multipart/form-data" data-max-files="{{ max_documents }}" data-max-bytes="{{ max_file_bytes }}">
           <input type="hidden" name="mode" value="upload">
+          <input id="files" class="visually-hidden" type="file" name="files" accept=".txt,text/plain" multiple>
 
-          <label for="files" class="dropzone" id="dropzone">
+          <label for="files" class="dropzone" id="dropzone" tabindex="0">
             <span class="dropzone-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 16V4"></path>
@@ -85,11 +98,15 @@
               </svg>
             </span>
             <span class="dropzone-title">Drop your <code>.txt</code> files here</span>
-            <span class="dropzone-sub">or <span class="browse-link">browse your computer</span></span>
-            <input id="files" class="visually-hidden" type="file" name="files" accept=".txt,text/plain" multiple>
+            <span class="dropzone-sub">or <span class="browse-link">browse your computer</span> &middot; you can add more files any time</span>
           </label>
 
+          <div class="file-toolbar" id="file-toolbar" hidden>
+            <span class="file-toolbar-title">Selected files</span>
+            <span class="file-toolbar-hint">Pick another file without losing these</span>
+          </div>
           <ul id="file-list" class="file-list" aria-live="polite" hidden></ul>
+          <p id="form-message" class="form-message" role="alert" hidden></p>
 
           <div class="form-actions">
             <button class="btn btn-primary" id="upload-button" type="submit">
@@ -98,6 +115,13 @@
                 <path d="M5 12h14"></path>
                 <path d="m13 6 6 6-6 6"></path>
               </svg>
+            </button>
+            <button class="btn btn-secondary" id="add-files-button" type="button">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Add another file
             </button>
             <button class="btn btn-secondary" type="submit" form="demo-form">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -125,6 +149,77 @@
           </div>
           <a class="btn btn-quiet" href="{{ url_for('index') }}">Compare another set</a>
         </div>
+
+        <article class="result-spotlight" aria-label="Top match summary">
+          <div class="spotlight-art" aria-hidden="true">
+            <svg viewBox="0 0 220 170" class="spotlight-svg">
+              <circle cx="110" cy="85" r="72" fill="#f5e6d0"></circle>
+              <circle cx="180" cy="30" r="10" fill="#e8b26a" opacity=".8"></circle>
+              <circle cx="30" cy="136" r="7" fill="#d9895b" opacity=".55"></circle>
+              <g class="doc doc-back">
+                <g transform="translate(38 25) rotate(-8 38 55)">
+                  <rect x="0" y="0" width="78" height="108" rx="10" fill="#fffaf0" stroke="#d8c5a9" stroke-width="1.5"></rect>
+                  <rect x="13" y="20" width="44" height="6" rx="3" fill="#e8dac5"></rect>
+                  <rect x="13" y="34" width="52" height="6" rx="3" fill="#e8dac5"></rect>
+                  <rect x="13" y="48" width="36" height="6" rx="3" fill="#e8dac5"></rect>
+                  <rect x="13" y="69" width="46" height="6" rx="3" fill="#f0d4ba"></rect>
+                  <rect x="13" y="83" width="30" height="6" rx="3" fill="#f0d4ba"></rect>
+                </g>
+              </g>
+              <g class="doc doc-front">
+                <g transform="translate(102 38) rotate(6 38 55)">
+                  <rect x="0" y="0" width="78" height="108" rx="10" fill="#fffdf8" stroke="#c8b394" stroke-width="1.5"></rect>
+                  <rect x="13" y="20" width="44" height="6" rx="3" fill="#eadbc5"></rect>
+                  <rect x="13" y="34" width="52" height="6" rx="3" fill="#b85c38"></rect>
+                  <rect x="13" y="48" width="40" height="6" rx="3" fill="#d89a45"></rect>
+                  <rect x="13" y="69" width="46" height="6" rx="3" fill="#b85c38" opacity=".72"></rect>
+                  <rect x="13" y="83" width="30" height="6" rx="3" fill="#eadbc5"></rect>
+                </g>
+              </g>
+              <g class="magnifier">
+                <g transform="translate(156 103)">
+                  <circle cx="0" cy="0" r="22" fill="#fffdf8" fill-opacity=".82" stroke="#2d2419" stroke-width="5"></circle>
+                  <path d="M16 17 L34 36" stroke="#2d2419" stroke-width="6" stroke-linecap="round"></path>
+                  <path d="M-8 1 l6 6 l12 -13" fill="none" stroke="#b85c38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+                </g>
+              </g>
+              <g class="sparkles" fill="#d89a45">
+                <path class="spark s1" d="M34 38 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6z"></path>
+                <path class="spark s2" d="M190 122 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"></path>
+                <path class="spark s3" d="M180 68 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#b85c38"></path>
+              </g>
+            </svg>
+          </div>
+
+          <div class="spotlight-copy">
+            <p class="step">Top match</p>
+            <h3>{{ spotlight.heading }}</h3>
+            <p class="spotlight-note">{{ spotlight.note }}</p>
+            <p class="spotlight-pair">
+              <span class="file-pill" title="{{ spotlight.pair.first }}">{{ spotlight.pair.first }}</span>
+              <span class="pair-join" aria-hidden="true">+</span>
+              <span class="file-pill" title="{{ spotlight.pair.second }}">{{ spotlight.pair.second }}</span>
+            </p>
+            {% if spotlight.pair.shared_terms %}
+            <div class="pair-terms spotlight-terms">
+              <span class="terms-label">Shared words</span>
+              {% for term in spotlight.pair.shared_terms %}
+              <span class="term-chip">{{ term }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="spotlight-score">
+            <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fill" cx="60" cy="60" r="52" style="--ring-offset: {{ '%.2f'|format(326.73 * (1 - spotlight.pair.score)) }};"></circle>
+            </svg>
+            <div class="ring-label">
+              <strong class="count-up" data-target="{{ '%.1f'|format(spotlight.pair.score * 100) }}">0.0</strong><span>%</span>
+            </div>
+          </div>
+        </article>
 
         <div class="stats">
           <article class="stat">
@@ -154,7 +249,7 @@
             </div>
             <ol class="pair-list">
               {% for pair in result.pairs %}
-              <li class="pair{% if loop.first %} pair-top{% endif %}">
+              <li class="pair{% if loop.first %} pair-top{% endif %}" style="--i: {{ [loop.index0, 12]|min }};">
                 <div class="pair-row">
                   <span class="pair-rank">{{ loop.index }}</span>
                   <div class="pair-names">
@@ -170,6 +265,14 @@
                 <div class="pair-track" role="img" aria-label="Similarity {{ '%.1f'|format(pair.score * 100) }} percent">
                   <span style="--score: {{ '%.2f'|format(pair.score * 100) }}%"></span>
                 </div>
+                {% if pair.shared_terms %}
+                <div class="pair-terms">
+                  <span class="terms-label">Shared words</span>
+                  {% for term in pair.shared_terms %}
+                  <span class="term-chip">{{ term }}</span>
+                  {% endfor %}
+                </div>
+                {% endif %}
               </li>
               {% endfor %}
             </ol>
@@ -195,7 +298,7 @@
                 <tbody>
                   {% for row in result.matrix %}
                   {% set row_index = loop.index0 %}
-                  <tr>
+                  <tr style="--r: {{ row_index }};">
                     <th scope="row" title="{{ result.documents[row_index] }}">{{ result.documents[row_index] }}</th>
                     {% for value in row %}
                     {% if row_index == loop.index0 %}
@@ -218,7 +321,7 @@
             <path d="M12 11v5"></path>
             <path d="M12 7.5h.01"></path>
           </svg>
-          <span>Scores reflect shared words after TF-IDF weighting. Treat them as a starting point for review, not as proof of plagiarism.</span>
+          <span>Scores reflect shared words, phrases, and word forms after TF-IDF weighting. Treat them as a starting point for review, not as proof of plagiarism.</span>
         </p>
       </section>
       {% else %}
@@ -232,13 +335,13 @@
           </article>
           <article>
             <span>02</span>
-            <h3>Weight</h3>
-            <p>Words are lowercased and weighted with TF-IDF across the documents in this comparison.</p>
+            <h3>Blend</h3>
+            <p>Words, short phrases, and character n-grams are weighted with TF-IDF, with common English words removed.</p>
           </article>
           <article>
             <span>03</span>
             <h3>Compare</h3>
-            <p>Cosine similarity is calculated for each pair: 0% means no shared words, and 100% means identical weighted word profiles.</p>
+            <p>Cosine similarity is calculated for each pair: 0% means no shared signal, and 100% means matching weighted profiles.</p>
           </article>
         </div>
       </section>
@@ -250,6 +353,41 @@
     </footer>
   </div>
 
+  {% if season == 'winter' %}
+  <aside id="weather-game" class="weather-game" aria-labelledby="game-heading" hidden>
+    <button type="button" id="game-toggle" class="game-toggle" aria-expanded="true" aria-controls="game-copy" aria-label="Minimize snow game" title="Minimize snow game">
+      <span id="game-toggle-icon" aria-hidden="true">&minus;</span>
+    </button>
+    <div class="game-copy" id="game-copy">
+      <span class="game-kicker">Winter mini-game</span>
+      <h3 id="game-heading">Snow catcher</h3>
+      <p id="game-hint" class="game-hint" aria-live="polite">Tap falling flakes to pack the pile.</p>
+    </div>
+    <button type="button" id="snow-pile" class="snow-pile" aria-label="Snow pile with 0 of 12 snowflakes. Activate to add snow.">
+      <span class="snow-pile-art" aria-hidden="true">
+        <span class="snow-crest"></span>
+        <span class="snow-mound snow-mound-back"></span>
+        <span class="snow-mound snow-mound-mid"></span>
+        <span class="snow-mound snow-mound-front"></span>
+        <span class="snow-glint g1"></span>
+        <span class="snow-glint g2"></span>
+        <span class="snow-glint g3"></span>
+      </span>
+      <span class="snow-pile-count" id="pile-count">0 / 12</span>
+    </button>
+    <div class="snow-meter" aria-hidden="true"><span id="pile-meter-fill"></span></div>
+  </aside>
+
+  <div id="game-pop" class="game-pop" role="status" aria-live="polite" hidden>
+    <span class="game-pop-kicker">Level complete</span>
+    <h2>Snow cleared!</h2>
+    <p>Fresh powder, clean slate. Play again whenever you like.</p>
+  </div>
+  {% endif %}
+
+  <div id="weather-toast" class="weather-toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='weather.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>
