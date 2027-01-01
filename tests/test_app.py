@@ -41,6 +41,10 @@ class WebAppTests(unittest.TestCase):
         self.assertIn(b"Add another file", response.data)
         self.assertIn(b"weather-canvas", response.data)
         self.assertIn(b"weather.js", response.data)
+        self.assertIn(b'class="formula-scene"', response.data)
+        self.assertIn(b"tf-idf(t, d)", response.data)
+        self.assertNotIn(b"weather-meta", response.data)
+        self.assertNotIn(b"weather-chip", response.data)
 
     def test_static_assets_are_served(self):
         for path in ("/static/style.css", "/static/app.js", "/static/weather.js"):
@@ -69,7 +73,10 @@ class WebAppTests(unittest.TestCase):
                     response = self.client.get("/")
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(f'class="season-{season}"'.encode(), response.data)
-                self.assertIn(label.replace("&", "&amp;").encode(), response.data)
+                month_name = real_datetime(2027, month, 15).strftime("%B")
+                self.assertNotIn(month_name.encode(), response.data)
+                self.assertNotIn(label.replace("&", "&amp;").encode(), response.data)
+                self.assertNotIn(b"weather-chip", response.data)
                 if season == "winter":
                     self.assertIn(b'id="weather-game"', response.data)
                     self.assertIn(b"Snow catcher", response.data)
@@ -87,7 +94,10 @@ class WebAppTests(unittest.TestCase):
         with fixed_now(2027, 7):
             summer = self.client.get("/")
         self.assertEqual(summer.status_code, 200)
-        self.assertIn(b"golden sunlight", summer.data)
+        self.assertIn(b'class="season-summer"', summer.data)
+        self.assertNotIn(b"golden sunlight", summer.data)
+        self.assertNotIn(b"July", summer.data)
+        self.assertNotIn(b"weather-score", summer.data)
         self.assertNotIn(b'id="snow-pile"', summer.data)
         self.assertNotIn(b'id="game-pop"', summer.data)
 

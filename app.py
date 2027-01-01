@@ -22,7 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DEMO_DIR = BASE_DIR / "demo_docs"
 MAX_REQUEST_BYTES = 25 * 1024 * 1024
 
-# Month -> (season class, short weather label used in the header chip)
+# Month -> (season class, internal weather label)
 WEATHER_BY_MONTH = {
     1: ("winter", "light snowfall"),
     2: ("winter", "light snowfall"),
@@ -93,7 +93,7 @@ def render_index(
     status: int = 200,
 ):
     now = datetime.now()
-    season, season_label = weather_for_month(now.month)
+    season, _weather_label = weather_for_month(now.month)
     spotlight = None
     if result is not None:
         heading, note = describe_similarity(result.top_pair.score)
@@ -106,8 +106,6 @@ def render_index(
             spotlight=spotlight,
             error=error,
             season=season,
-            season_label=season_label,
-            month_name=now.strftime("%B"),
             max_documents=MAX_DOCUMENTS,
             max_file_bytes=MAX_FILE_BYTES,
             max_file_mb=MAX_FILE_BYTES // 1_000_000,

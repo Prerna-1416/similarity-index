@@ -27,7 +27,6 @@
   const gameToggle = document.getElementById("game-toggle");
   const gameToggleIcon = document.getElementById("game-toggle-icon");
   const gamePop = document.getElementById("game-pop");
-  const weatherScore = document.getElementById("weather-score");
   const toast = document.getElementById("weather-toast");
 
   const GOAL = 12;
@@ -442,10 +441,6 @@
     }
     if (pileFill) pileFill.style.width = `${Math.round(ratio * 100)}%`;
     if (pileCount) pileCount.textContent = `${collected} / ${GOAL}`;
-    if (weatherScore) {
-      weatherScore.hidden = !isWinter;
-      weatherScore.textContent = isWinter ? `snow pile ${collected}/${GOAL}` : "";
-    }
 
     if (pileButton) {
       pileButton.classList.toggle("is-ready", pileReady);
