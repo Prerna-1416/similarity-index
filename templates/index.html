@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Similarity Index - TF-IDF document comparison</title>
+  <meta name="description" content="Compare plain-text documents with TF-IDF and cosine similarity.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M5 17V9"></path>
+            <path d="M12 17V5"></path>
+            <path d="M19 17v-4"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Similarity Index</span>
+      </div>
+
+      <div class="hero-copy">
+        <p class="eyebrow">TF-IDF + cosine similarity</p>
+        <h1>Find the overlap between your documents.</h1>
+        <p class="lede">Upload plain-text files and get a ranked list of the most similar pairs, plus a full similarity matrix for every comparison.</p>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="float-card float-card-a">
+          <span class="float-tag">document-a.txt</span>
+          <span class="skeleton-line w-90"></span>
+          <span class="skeleton-line w-70"></span>
+          <span class="skeleton-line w-85"></span>
+          <span class="skeleton-line w-55"></span>
+        </div>
+        <div class="float-card float-card-b">
+          <span class="float-tag">document-b.txt</span>
+          <span class="skeleton-line w-80"></span>
+          <span class="skeleton-line w-95"></span>
+          <span class="skeleton-line w-60"></span>
+          <span class="skeleton-line w-75"></span>
+        </div>
+        <div class="match-badge">
+          <strong>87%</strong>
+          <small>overlap</small>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      {% if error %}
+      <div class="alert" role="alert">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 8v5"></path>
+          <path d="M12 16.5h.01"></path>
+        </svg>
+        <div>
+          <strong>Could not compare those documents</strong>
+          <p>{{ error }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <section class="panel upload-panel" aria-labelledby="upload-title">
+        <div class="panel-head">
+          <div>
+            <p class="step">Step 1</p>
+            <h2 id="upload-title">Choose text files</h2>
+          </div>
+          <p class="limits">2-{{ max_documents }} files <span aria-hidden="true">&middot;</span> .txt <span aria-hidden="true">&middot;</span> UTF-8 <span aria-hidden="true">&middot;</span> up to {{ max_file_mb }} MB each</p>
+        </div>
+
+        <form id="upload-form" class="upload-form" method="post" action="{{ url_for('compare') }}" enctype="multipart/form-data" data-max-files="{{ max_documents }}" data-max-bytes="1000000">
+          <input type="hidden" name="mode" value="upload">
+
+          <label for="files" class="dropzone" id="dropzone">
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"></path>
+                <path d="m7 9 5-5 5 5"></path>
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+              </svg>
+            </span>
+            <span class="dropzone-title">Drop your <code>.txt</code> files here</span>
+            <span class="dropzone-sub">or <span class="browse-link">browse your computer</span></span>
+            <input id="files" class="visually-hidden" type="file" name="files" accept=".txt,text/plain" multiple>
+          </label>
+
+          <ul id="file-list" class="file-list" aria-live="polite" hidden></ul>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="upload-button" type="submit">
+              Compare documents
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </button>
+            <button class="btn btn-secondary" type="submit" form="demo-form">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"></path>
+                <path d="M19 16v4"></path>
+                <path d="M17 18h4"></path>
+              </svg>
+              Try demo documents
+            </button>
+            <span id="file-count" class="file-count" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <form id="demo-form" method="post" action="{{ url_for('compare') }}" hidden>
+          <input type="hidden" name="mode" value="demo">
+        </form>
+      </section>
+
+      {% if result %}
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-head">
+          <div>
+            <p class="step">Step 2</p>
+            <h2 id="results-title">Comparison results</h2>
+          </div>
+          <a class="btn btn-quiet" href="{{ url_for('index') }}">Compare another set</a>
+        </div>
+
+        <div class="stats">
+          <article class="stat">
+            <span class="stat-label">Documents</span>
+            <strong class="stat-value">{{ result.documents|length }}</strong>
+            <span class="stat-note">compared together</span>
+          </article>
+          <article class="stat">
+            <span class="stat-label">Pairs checked</span>
+            <strong class="stat-value">{{ result.pair_count }}</strong>
+            <span class="stat-note">every unordered pair</span>
+          </article>
+          <article class="stat stat-highlight">
+            <span class="stat-label">Highest similarity</span>
+            <strong class="stat-value">{{ '%.1f'|format(result.top_pair.score * 100) }}%</strong>
+            <span class="stat-note" title="{{ result.top_pair.first }} and {{ result.top_pair.second }}">{{ result.top_pair.first }} + {{ result.top_pair.second }}</span>
+          </article>
+        </div>
+
+        <div class="results-grid">
+          <article class="panel pair-panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Ranked pairs</h3>
+                <p class="panel-sub">Sorted from strongest to weakest match.</p>
+              </div>
+            </div>
+            <ol class="pair-list">
+              {% for pair in result.pairs %}
+              <li class="pair{% if loop.first %} pair-top{% endif %}">
+                <div class="pair-row">
+                  <span class="pair-rank">{{ loop.index }}</span>
+                  <div class="pair-names">
+                    <span class="file-pill" title="{{ pair.first }}">{{ pair.first }}</span>
+                    <span class="pair-join" aria-hidden="true">+</span>
+                    <span class="file-pill" title="{{ pair.second }}">{{ pair.second }}</span>
+                  </div>
+                  <div class="pair-score">
+                    <strong>{{ '%.1f'|format(pair.score * 100) }}%</strong>
+                    <span>score {{ '%.4f'|format(pair.score) }}</span>
+                  </div>
+                </div>
+                <div class="pair-track" role="img" aria-label="Similarity {{ '%.1f'|format(pair.score * 100) }} percent">
+                  <span style="--score: {{ '%.2f'|format(pair.score * 100) }}%"></span>
+                </div>
+              </li>
+              {% endfor %}
+            </ol>
+          </article>
+
+          <article class="panel matrix-panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Similarity matrix</h3>
+                <p class="panel-sub">Each cell shows how strongly its row and column documents overlap.</p>
+              </div>
+            </div>
+            <div class="matrix-scroll">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th scope="col" class="matrix-corner">Document</th>
+                    {% for name in result.documents %}
+                    <th scope="col" title="{{ name }}">{{ name }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in result.matrix %}
+                  {% set row_index = loop.index0 %}
+                  <tr>
+                    <th scope="row" title="{{ result.documents[row_index] }}">{{ result.documents[row_index] }}</th>
+                    {% for value in row %}
+                    {% if row_index == loop.index0 %}
+                    <td class="matrix-diag" aria-label="Same document">-</td>
+                    {% else %}
+                    <td class="matrix-value" style="--v: {{ '%.3f'|format(value) }}">{{ '%.0f'|format(value * 100) }}%</td>
+                    {% endif %}
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <p class="disclaimer">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 11v5"></path>
+            <path d="M12 7.5h.01"></path>
+          </svg>
+          <span>Scores reflect shared words after TF-IDF weighting. Treat them as a starting point for review, not as proof of plagiarism.</span>
+        </p>
+      </section>
+      {% else %}
+      <section class="panel info-panel" aria-labelledby="how-title">
+        <h2 id="how-title">How the score is built</h2>
+        <div class="info-steps">
+          <article>
+            <span>01</span>
+            <h3>Read</h3>
+            <p>Every uploaded .txt file is decoded as UTF-8 text and kept in memory. Nothing is saved to disk.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Weight</h3>
+            <p>Words are lowercased and weighted with TF-IDF across the documents in this comparison.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Compare</h3>
+            <p>Cosine similarity is calculated for each pair: 0% means no shared words, and 100% means identical weighted word profiles.</p>
+          </article>
+        </div>
+      </section>
+      {% endif %}
+    </main>
+
+    <footer class="site-footer">
+      <p>Similarity Index <span aria-hidden="true">&middot;</span> Runs locally on your machine. Uploaded files are processed in memory and not saved.</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
