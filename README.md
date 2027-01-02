@@ -4,18 +4,18 @@
 
 Similarity Index is a small web app and command-line tool that compares plain-text documents and ranks how similar they are using a blended **TF-IDF** model and **cosine similarity**. It is built with Flask on the front end and scikit-learn for the text comparison.
 
-Upload two or more `.txt` files, and get a ranked list of every pair, the shared words behind each score, and a full similarity matrix. The browser interface uses a crisp blue-and-cream contrast theme with snow-dusted cards, a subtle moving 3D formula backdrop, a seasonal animated sky, and a collectible snow mini-game in winter.
+Upload two or more `.txt` files, and get a ranked list of every pair, the shared words behind each score, and a full similarity matrix. The browser interface uses a crisp blue-and-cream contrast theme with interactive 3D snow-capped cards, a layered aurora and moving formula backdrop, a seasonal animated sky, and a collectible snow mini-game in winter.
 
 ## Features
 
 - **Add files cumulatively**: drop files in several rounds or use **Add another file** without losing the files already selected. Duplicate selections are skipped, and each selected file can be removed individually.
-- **Blue-and-cream contrast UI**: deep navy ink and cobalt accents sit on warm cream surfaces, with cream-white snow caps along the top edge of cards and a hover lift with a soft blue glow.
-- **Moving 3D formula backdrop**: cosine similarity, TF-IDF, L2 normalization, and Jaccard formulas drift on low-opacity 3D planes behind the app, with a faint perspective grid. They stay decorative and never interfere with clicks or reading.
+- **Blue-and-cream contrast UI**: deep navy ink and cobalt accents sit on warm cream surfaces. In winter, thick softly shaded 3D snow slowly accumulates along card edges, can be brushed away along the cursor path, and falls off in strips when a card is clicked.
+- **Layered animated backdrop**: drifting aurora ribbons, soft glowing orbs, a breathing winter glow, a perspective math grid, and frosted-glass cosine similarity, TF-IDF, L2 normalization, and Jaccard formula chips sit behind the app. They stay decorative and never interfere with clicks or reading.
 - **Browser interface** with drag-and-drop upload, a standard file picker, and client-side hints for invalid files before submitting.
 - **Seasonal backdrop**: March-May shows sunlight and drifting petals, June-August shows golden sunlight, September shows falling leaves, and October-February shows light snowfall. The month and weather label are intentionally not displayed in the page chrome.
 - **Winter snow catcher**: during October-February, tap falling snowflakes to pack a snow pile. Fill it with 12 flakes, then tap the full pile to clear it with a burst and a **Snow cleared!** pop-up heading. The game dock can be minimized, and its state is remembered in the browser.
 - **Animated results**: a top-match spotlight with custom blue-and-cream artwork, an animated percentage ring, summary stat cards, staggered pair bars, and a shaded similarity matrix.
-- **Card hover effects**: main cards lift gently on hover with a deeper blue-tinted shadow while snow caps travel with them.
+- **Card hover effects**: main cards lift gently on hover with a deeper blue-tinted shadow. Winter card snow also follows the pointer: moving across the cap brushes a soft crumb-filled trail through it.
 - **Ranked pair results**: every pair of documents sorted from most to least similar, showing a percentage, the raw 0-1 score, a bar, and up to four of the strongest shared words.
 - **Built-in demo documents**: three bundled sample texts so you can try the app without uploading anything.
 - **Input validation**: clear messages for missing files, non-`.txt` files, files that are not valid UTF-8, empty files, oversized files, duplicate file names, and too few or too many documents.
@@ -91,17 +91,26 @@ The backdrop is chosen from the **server's local month** each time the page is r
 | March-May | Spring | Warm sunlight and softly drifting petals |
 | June-August | Summer | Golden sunlight with floating light motes |
 | September | Autumn | Falling autumn leaves |
-| October-February | Winter | Light snowfall |
+| October-February | Winter | Glowing ice-blue gradients, drifting snowfall, and interactive snow on cards |
 
-During winter, a **Snow catcher** dock also appears:
+During winter, the interface gets two separate snow interactions:
+
+**Snow catcher dock**
 
 - Tap or click a falling snowflake to catch it and add one snowflake to the pile. Keyboard and touch users can activate the snow pile button itself to add snow too.
 - The pile holds **12 snowflakes**. As it fills, the pile grows and the heading and hint update; at 12 the dock reads **Pile ready!**
 - Tap the full pile to clear it. The snow bursts away, a **Snow cleared!** heading pops in, and the counter resets to `0 / 12`.
 - The `-` / `+` button on the dock minimizes or expands the game. That preference is stored in `localStorage`.
-- With `prefers-reduced-motion`, snowflakes are drawn as a still field and the burst/pop motion is reduced or skipped while the game still works.
 
-The backdrop and snow game are decorative extras; they never affect document scores.
+**Snow on cards**
+
+- Upload, results, stat, pair, matrix, and how-it-works cards receive their own transparent canvas snow layer. A sculpted SVG cap supplies the soft mounds, icy blue depth, and shadows.
+- The cap starts as a thin frost line and grows into a thick, uneven snow bank over roughly 19 seconds.
+- On a pointer device, moving through the top of a card erases a soft brush path through the snow and releases tiny snow crumbs. The erased mask slowly refills.
+- Clicking the body of a card breaks the current cap into shaded strips that slide, spin, and fall with a particle burst. The card stays in place while snow regrows after a short pause.
+- Clicks on buttons, links, inputs, labels, the file dropzone, scrollable tables, and the snow game are ignored so normal controls keep working.
+
+With `prefers-reduced-motion`, snowflakes and card caps are drawn without continuous growth, falling strips, or crumb physics; brushing still clears the cap and it refills after a calm delay. The backdrop and snow interactions are decorative extras; they never affect document scores.
 
 ### Web limits and error handling
 
@@ -195,9 +204,11 @@ demo_docs/              Bundled demo texts used by "Try demo documents"
 templates/
   index.html            Page template for the upload form, results, and winter game
 static/
-  style.css             Blue-and-cream theme, snow caps, 3D formulas, animations, responsive layout
+  style.css             Blue-and-cream theme, 3D snow caps, aurora, 3D formulas, animations, responsive layout
   app.js                Cumulative file picking, validation, count-up results animation
   weather.js            Seasonal canvas particles and the winter snow catcher game
+  snow-cards.js         Card snow accumulation, cursor brushing, click-to-fall strips, and regrowth
+  snow-cap.svg          Sculpted snow texture reused by the card canvas renderer
 tests/
   test_similarity.py    Core logic, scoring accuracy, and validation tests
   test_app.py           Flask routes, seasons, winter markup, and upload tests
@@ -212,7 +223,7 @@ README.md
 python -m unittest discover -s tests -v
 ```
 
-The suite currently contains **33 tests** covering scoring behavior and accuracy, shared terms, ordering, the similarity matrix, validation limits, CLI-facing byte validation, web routes and error responses, demo mode, oversized requests, HTML escaping, static assets, all twelve month-to-season mappings, seasonal labels, and winter-only snow game markup.
+The suite currently contains **34 tests** covering scoring behavior and accuracy, shared terms, ordering, the similarity matrix, validation limits, CLI-facing byte validation, web routes and error responses, demo mode, oversized requests, HTML escaping, static assets, interactive card-snow markup, all twelve month-to-season mappings, seasonal labels, and winter-only snow game markup.
 
 ## Limitations
 
@@ -226,7 +237,7 @@ The suite currently contains **33 tests** covering scoring behavior and accuracy
 - **Web limits:** Up to 20 documents per comparison and 1 MB per file (25 MiB per HTTP request). Larger collections are rejected; the CLI has the same document-count and per-file limits but no request-size limit.
 - **No persistence or accounts:** There is no database, login, saved history, export, or sharing. Uploaded text is processed in memory and not written to disk by the app; restarting the server loses nothing because nothing is stored. The snow pile is session-only and resets on reload; only the minimized/expanded preference is saved locally.
 - **Seasonal backdrop is date-based, not location-based:** It uses the server's local month and timezone, not the visitor's weather or location. Nothing is fetched from a weather service, and the month/weather label is not rendered in the interface.
-- **Decorative background layers:** The snow caps, drifting 3D formulas, and seasonal particles are visual only. They do not affect comparison scores, validation, or uploaded files, and they stop moving when `prefers-reduced-motion` is enabled.
+- **Decorative background layers:** The card snow, aurora ribbons, drifting 3D formulas, and seasonal particles are visual only. They do not affect comparison scores, validation, or uploaded files, and their motion is reduced or removed when `prefers-reduced-motion` is enabled.
 - **Local development server only:** The app uses Flask's built-in server, has no authentication, rate limiting, CSRF protection, or production deployment configuration. Do not expose it directly to the public internet as-is.
 - **Synchronous processing:** Each request computes all pairs (up to 190 for 20 documents) in one go; it is designed for small collections, not large batches or concurrent users.
 - **Demo content:** The files in `demo_docs/` are short illustrative texts. The `87%` badge in the hero illustration is decorative, not a real result.

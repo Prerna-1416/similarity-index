@@ -585,6 +585,12 @@
     ".file-list",
     ".matrix-scroll",
     ".pair-list",
+    // Opaque winter cards own their click-to-clear-snow interaction; a flake
+    // behind one of these surfaces is not visible or catchable there.
+    ".panel",
+    ".result-spotlight",
+    ".stat",
+    ".info-steps article",
   ].join(", ");
 
   function onPointerDown(event) {

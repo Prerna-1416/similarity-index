@@ -42,38 +42,46 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   background:
-    radial-gradient(circle at 8% -10%, rgba(52, 108, 186, 0.28), transparent 36rem),
-    radial-gradient(circle at 94% 0%, rgba(255, 249, 236, 0.96), transparent 34rem),
-    linear-gradient(155deg, #faf5ea 0%, #f1f5fa 52%, var(--bg) 100%);
+    radial-gradient(ellipse 62% 52% at 6% -10%, rgba(30, 87, 174, 0.46), transparent 64%),
+    radial-gradient(ellipse 46% 42% at 96% -2%, rgba(255, 214, 150, 0.62), transparent 66%),
+    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(66, 134, 215, 0.34), transparent 70%),
+    radial-gradient(ellipse 46% 40% at 2% 94%, rgba(255, 236, 200, 0.85), transparent 68%),
+    linear-gradient(155deg, #e8f2fd 0%, #f8f2e7 48%, #e3edf9 100%);
   transition: background 0.6s ease;
 }
 
 body.season-spring {
   background:
-    radial-gradient(circle at 12% -6%, rgba(255, 218, 164, 0.55), transparent 36rem),
-    radial-gradient(circle at 90% 2%, rgba(58, 118, 198, 0.34), transparent 36rem),
-    linear-gradient(160deg, #fbf5e9 0%, #edf3fa 100%);
+    radial-gradient(ellipse 54% 46% at 8% -6%, rgba(255, 190, 170, 0.62), transparent 64%),
+    radial-gradient(ellipse 48% 42% at 94% 0%, rgba(52, 118, 202, 0.44), transparent 66%),
+    radial-gradient(ellipse 52% 44% at 84% 88%, rgba(255, 224, 190, 0.56), transparent 68%),
+    linear-gradient(160deg, #fdf1e8 0%, #edf4fc 100%);
 }
 
 body.season-summer {
   background:
-    radial-gradient(circle at 14% -8%, rgba(255, 215, 140, 0.55), transparent 36rem),
-    radial-gradient(circle at 88% 0%, rgba(58, 118, 198, 0.32), transparent 36rem),
-    linear-gradient(160deg, #fdf7e9 0%, #edf3fa 100%);
+    radial-gradient(ellipse 54% 46% at 10% -8%, rgba(255, 198, 104, 0.68), transparent 64%),
+    radial-gradient(ellipse 48% 42% at 94% 0%, rgba(50, 115, 205, 0.42), transparent 66%),
+    radial-gradient(ellipse 52% 44% at 80% 88%, rgba(255, 228, 164, 0.58), transparent 68%),
+    linear-gradient(160deg, #fff3db 0%, #edf4fc 100%);
 }
 
 body.season-autumn {
   background:
-    radial-gradient(circle at 10% -8%, rgba(219, 167, 108, 0.38), transparent 36rem),
-    radial-gradient(circle at 92% 2%, rgba(55, 112, 190, 0.34), transparent 34rem),
-    linear-gradient(160deg, #f9f3e8 0%, #eef3f9 100%);
+    radial-gradient(ellipse 54% 46% at 8% -8%, rgba(224, 152, 92, 0.48), transparent 64%),
+    radial-gradient(ellipse 48% 42% at 94% 0%, rgba(48, 110, 196, 0.42), transparent 66%),
+    radial-gradient(ellipse 52% 44% at 84% 88%, rgba(255, 214, 164, 0.52), transparent 68%),
+    linear-gradient(160deg, #f9efe0 0%, #ebf2fb 100%);
 }
 
 body.season-winter {
   background:
-    radial-gradient(circle at 10% -8%, rgba(113, 163, 222, 0.42), transparent 36rem),
-    radial-gradient(circle at 90% 0%, rgba(255, 249, 236, 0.94), transparent 34rem),
-    linear-gradient(160deg, #eef4fa 0%, #f8f1e4 100%);
+    radial-gradient(ellipse 62% 54% at 10% -12%, rgba(118, 178, 242, 0.56), transparent 64%),
+    radial-gradient(ellipse 42% 38% at 92% -2%, rgba(255, 244, 220, 0.84), transparent 66%),
+    radial-gradient(ellipse 58% 50% at 86% 86%, rgba(126, 186, 242, 0.38), transparent 70%),
+    radial-gradient(ellipse 48% 42% at 6% 92%, rgba(214, 233, 252, 0.92), transparent 68%),
+    radial-gradient(ellipse 34% 28% at 52% 18%, rgba(236, 246, 255, 0.72), transparent 72%),
+    linear-gradient(160deg, #deebf9 0%, #edf4fb 34%, #f8f2e6 72%, #e6eff9 100%);
 }
 
 ::selection {
@@ -82,6 +90,142 @@ body.season-winter {
 
 [hidden] {
   display: none !important;
+}
+
+/* ---------- Aurora backdrop ---------- */
+
+.aurora {
+  --aurora-a: rgba(30, 88, 180, 0.64);
+  --aurora-b: rgba(255, 192, 110, 0.72);
+  --aurora-c: rgba(84, 152, 234, 0.46);
+  --aurora-orb-a: rgba(206, 232, 255, 0.82);
+  --aurora-orb-b: rgba(255, 232, 186, 0.78);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.season-spring .aurora {
+  --aurora-a: rgba(52, 108, 192, 0.46);
+  --aurora-b: rgba(255, 178, 176, 0.6);
+  --aurora-c: rgba(255, 214, 172, 0.42);
+  --aurora-orb-a: rgba(210, 231, 255, 0.72);
+  --aurora-orb-b: rgba(255, 214, 202, 0.7);
+}
+
+body.season-summer .aurora {
+  --aurora-b: rgba(255, 191, 92, 0.7);
+  --aurora-c: rgba(255, 218, 154, 0.42);
+  --aurora-orb-b: rgba(255, 226, 168, 0.76);
+}
+
+body.season-autumn .aurora {
+  --aurora-b: rgba(228, 155, 92, 0.56);
+  --aurora-c: rgba(255, 214, 168, 0.4);
+  --aurora-orb-b: rgba(255, 224, 190, 0.68);
+}
+
+body.season-winter .aurora {
+  --aurora-a: rgba(42, 106, 192, 0.66);
+  --aurora-b: rgba(255, 243, 218, 0.82);
+  --aurora-c: rgba(102, 166, 236, 0.5);
+  --aurora-orb-a: rgba(222, 241, 255, 0.86);
+  --aurora-orb-b: rgba(255, 240, 208, 0.8);
+}
+
+.aurora-ribbon {
+  --r: -14deg;
+  --dur: 26s;
+  --delay: 0s;
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(clamp(30px, 4.5vw, 62px));
+  opacity: 0.78;
+  will-change: transform;
+  animation: aurora-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+
+.ribbon-one {
+  top: -15vw;
+  left: -16vw;
+  width: 74vw;
+  height: 33vw;
+  background: linear-gradient(104deg, var(--aurora-a), var(--aurora-c) 46%, transparent 76%);
+  transform: rotate(var(--r));
+}
+
+.ribbon-two {
+  --r: 15deg;
+  --dur: 31s;
+  --delay: -8s;
+  top: 5vh;
+  right: -21vw;
+  width: 68vw;
+  height: 29vw;
+  background: linear-gradient(256deg, var(--aurora-b), transparent 74%);
+  transform: rotate(var(--r));
+}
+
+.ribbon-three {
+  --r: -6deg;
+  --dur: 34s;
+  --delay: -14s;
+  bottom: -18vw;
+  left: 4vw;
+  width: 86vw;
+  height: 32vw;
+  background: linear-gradient(94deg, transparent 3%, var(--aurora-c) 32%, var(--aurora-b) 67%, transparent 95%);
+  opacity: 0.64;
+  transform: rotate(var(--r));
+}
+
+.aurora-orb {
+  --dur: 19s;
+  --delay: 0s;
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(clamp(18px, 2.6vw, 34px));
+  animation: aurora-orb-float var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+
+.orb-one {
+  top: 20vh;
+  left: 9vw;
+  width: clamp(130px, 19vw, 260px);
+  height: clamp(130px, 19vw, 260px);
+  background: radial-gradient(circle, var(--aurora-orb-a) 0%, rgba(210, 232, 255, 0.24) 46%, transparent 72%);
+}
+
+.orb-two {
+  --dur: 23s;
+  --delay: -9s;
+  top: 48vh;
+  right: 6vw;
+  width: clamp(120px, 17vw, 230px);
+  height: clamp(120px, 17vw, 230px);
+  background: radial-gradient(circle, var(--aurora-orb-b) 0%, rgba(255, 240, 214, 0.22) 48%, transparent 74%);
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(var(--r)) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 3%, 0) rotate(calc(var(--r) + 5deg)) scale(1.07);
+  }
+}
+
+@keyframes aurora-orb-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  to {
+    transform: translate3d(18px, -24px, 0) scale(1.08);
+    opacity: 0.96;
+  }
 }
 
 /* ---------- 3D formula backdrop ---------- */
@@ -94,8 +238,8 @@ body.season-winter {
   pointer-events: none;
   perspective: 1100px;
   perspective-origin: 50% 42%;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 16%, #000 80%, rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 16%, #000 80%, rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, #000 14%, #000 82%, rgba(0, 0, 0, 0.5) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, #000 14%, #000 82%, rgba(0, 0, 0, 0.5) 100%);
 }
 
 .formula-scene::before {
@@ -104,19 +248,35 @@ body.season-winter {
   right: -15%;
   bottom: -8%;
   left: -15%;
-  height: 62%;
+  height: 64%;
   background-image:
-    linear-gradient(rgba(44, 99, 176, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(44, 99, 176, 0.075) 1px, transparent 1px);
-  background-size: 68px 68px;
-  opacity: 0.6;
+    linear-gradient(rgba(34, 88, 168, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 88, 168, 0.11) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.72;
   transform: perspective(700px) rotateX(68deg);
   transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
+}
+
+.formula-scene::after {
+  content: "";
+  position: absolute;
+  right: 10%;
+  bottom: 5%;
+  left: 10%;
+  z-index: 0;
+  height: 32%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 62%, rgba(74, 139, 224, 0.24), rgba(255, 219, 164, 0.12) 42%, transparent 72%);
+  filter: blur(26px);
 }
 
 .formula-plane {
   position: absolute;
   inset: -10%;
+  z-index: 1;
   transform-style: preserve-3d;
   transform: rotateX(11deg) rotateY(-5deg);
   animation: formula-plane-sway 26s ease-in-out infinite alternate;
@@ -137,14 +297,21 @@ body.season-winter {
   position: absolute;
   top: var(--y);
   left: var(--x);
-  color: rgba(24, 71, 132, 0.115);
+  padding: 7px 14px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(255, 250, 240, 0.1));
+  box-shadow:
+    0 18px 34px -24px rgba(16, 58, 122, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: rgba(18, 62, 130, 0.21);
   font-family: "Cambria Math", "STIX Two Math", "Iowan Old Style", Georgia, serif;
   font-size: clamp(0.82rem, 1.55vw, 1.24rem);
   font-style: italic;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  text-shadow: 0 1px 0 rgba(255, 253, 247, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 253, 247, 0.72);
   transform: translate3d(0, 0, var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
   animation: formula-float var(--dur) ease-in-out var(--delay) infinite alternate;
 }
@@ -158,7 +325,7 @@ body.season-winter {
   --rz: -4deg;
   --dur: 23s;
   --delay: -5s;
-  color: rgba(24, 71, 132, 0.14);
+  color: rgba(18, 62, 128, 0.21);
   font-size: clamp(1rem, 2.1vw, 1.55rem);
 }
 
@@ -182,7 +349,7 @@ body.season-winter {
   --rz: -2deg;
   --dur: 21s;
   --delay: -3s;
-  color: rgba(135, 99, 45, 0.125);
+  color: rgba(142, 98, 34, 0.18);
 }
 
 .formula.f4 {
@@ -194,7 +361,7 @@ body.season-winter {
   --rz: 4deg;
   --dur: 25s;
   --delay: -12s;
-  color: rgba(24, 71, 132, 0.125);
+  color: rgba(18, 62, 128, 0.18);
   font-size: clamp(0.95rem, 1.85vw, 1.42rem);
 }
 
@@ -218,7 +385,7 @@ body.season-winter {
   --rz: 3deg;
   --dur: 22s;
   --delay: -15s;
-  color: rgba(135, 99, 45, 0.115);
+  color: rgba(142, 98, 34, 0.17);
 }
 
 .formula.f7 {
@@ -252,7 +419,7 @@ body.season-winter {
   --rz: -1deg;
   --dur: 17s;
   --delay: -6s;
-  color: rgba(24, 71, 132, 0.10);
+  color: rgba(18, 62, 128, 0.15);
 }
 
 .formula.f10 {
@@ -275,7 +442,7 @@ body.season-winter {
   --rz: -3deg;
   --dur: 20s;
   --delay: -8s;
-  color: rgba(135, 99, 45, 0.125);
+  color: rgba(142, 98, 34, 0.18);
 }
 
 @keyframes formula-plane-sway {
@@ -334,6 +501,28 @@ body.season-summer .sun-glow {
   filter: blur(8px);
   transform-origin: 84% -6%;
   animation: sun-sway 16s ease-in-out infinite alternate;
+}
+
+body.season-winter .sun-glow {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 16% 10%, rgba(185, 224, 255, 0.5) 0, rgba(185, 224, 255, 0.14) 18%, transparent 34%),
+    radial-gradient(circle at 84% 13%, rgba(255, 244, 218, 0.48) 0, rgba(255, 244, 218, 0.12) 17%, transparent 32%),
+    radial-gradient(circle at 52% 104%, rgba(133, 190, 248, 0.24) 0, transparent 46%),
+    radial-gradient(circle at 50% -8%, rgba(255, 255, 255, 0.5) 0, transparent 28%);
+  filter: blur(12px);
+  animation: winter-glow-breathe 11s ease-in-out infinite alternate;
+}
+
+@keyframes winter-glow-breathe {
+  from {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.035);
+  }
 }
 
 .weather-toast {
@@ -980,31 +1169,79 @@ body.season-summer .sun-glow {
   box-shadow: var(--shadow);
 }
 
-.panel::before,
-.result-spotlight::before,
-.stat::before,
-.info-steps article::before,
+/* Winter card snow is drawn on a canvas by snow-cards.js. The pseudo-element
+   below is only a no-JS / pre-load fallback, and a static cap for the game dock. */
+body.season-winter:not(.snow-ready) .panel::before,
+body.season-winter:not(.snow-ready) .result-spotlight::before,
+body.season-winter:not(.snow-ready) .stat::before,
+body.season-winter:not(.snow-ready) .info-steps article::before,
 .weather-game::before {
   content: "";
   position: absolute;
-  top: -1px;
-  right: 14px;
-  left: 14px;
-  z-index: 3;
-  height: 14px;
+  top: -13px;
+  right: 10px;
+  left: 10px;
+  z-index: 4;
+  height: 34px;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 34px 13px at 50% 0%, #f7fbff 0 66%, transparent 72%) 12px 0 / 54px 14px repeat-x,
-    radial-gradient(ellipse 44px 15px at 50% 0%, #ffffff 0 68%, transparent 73%) 0 0 / 78px 15px repeat-x,
-    radial-gradient(ellipse 30px 12px at 50% 0%, #ffffff 0 67%, transparent 72%) 34px 0 / 62px 13px repeat-x;
-  filter: drop-shadow(0 3px 3px rgba(32, 77, 136, 0.12));
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  background: url("snow-cap.svg") 0 0 / 255px 34px repeat-x;
+  filter:
+    drop-shadow(0 4px 3px rgba(15, 52, 108, 0.28))
+    drop-shadow(0 10px 9px rgba(15, 52, 108, 0.16));
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%),
+    linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%),
+    linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .weather-game::before {
-  right: 40px;
-  height: 12px;
+  right: 38px;
+}
+
+.snow-layer {
+  position: absolute;
+  top: -13px;
+  left: 0;
+  z-index: 6;
+  display: block;
+  width: 100%;
+  height: 48px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body.snow-ready .snow-layer {
+  opacity: 1;
+}
+
+.snow-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body.season-winter .panel {
+  padding-top: calc(clamp(22px, 3vw, 34px) + 6px);
+}
+
+body.season-winter .result-spotlight {
+  padding-top: 27px;
+}
+
+body.season-winter .stat {
+  padding-top: 24px;
+}
+
+body.season-winter .info-steps article {
+  padding-top: 26px;
 }
 
 .panel,
@@ -1484,25 +1721,15 @@ body.season-summer .sun-glow {
   gap: 18px 24px;
   margin-bottom: 18px;
   padding: 22px 26px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #cbd9e8;
   border-radius: var(--radius);
   background:
     radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.92), transparent 38%),
+    radial-gradient(circle at calc(100% - 70px) calc(100% + 110px), rgba(74, 133, 210, 0.25), transparent 68%),
     linear-gradient(135deg, #fffaf0 0%, #f3f7fc 55%, #e6effa 100%);
   box-shadow: 0 26px 56px -38px rgba(15, 43, 82, 0.48);
   animation: spotlight-pop 0.6s cubic-bezier(0.2, 0.95, 0.3, 1.25) backwards;
-}
-
-.result-spotlight::after {
-  content: "";
-  position: absolute;
-  inset: auto -40px -70px auto;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(74, 133, 210, 0.22), transparent 68%);
-  pointer-events: none;
 }
 
 .spotlight-art {
@@ -2245,10 +2472,14 @@ body.season-summer .sun-glow {
     display: none;
   }
 
+  .formula {
+    padding: 5px 10px 6px;
+  }
+
   .formula.f1 {
     --x: 3%;
     --y: 7%;
-    font-size: 0.88rem;
+    font-size: 0.78rem;
   }
 
   .formula.f3 {

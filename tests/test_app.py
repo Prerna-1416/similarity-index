@@ -41,15 +41,38 @@ class WebAppTests(unittest.TestCase):
         self.assertIn(b"Add another file", response.data)
         self.assertIn(b"weather-canvas", response.data)
         self.assertIn(b"weather.js", response.data)
+        self.assertIn(b"snow-cards.js", response.data)
+        self.assertIn(b"data-snow-texture", response.data)
+        self.assertIn(b"snow-cap.svg", response.data)
         self.assertIn(b'class="formula-scene"', response.data)
         self.assertIn(b"tf-idf(t, d)", response.data)
+        self.assertIn(b'class="aurora"', response.data)
+        self.assertIn(b"aurora-ribbon", response.data)
         self.assertNotIn(b"weather-meta", response.data)
         self.assertNotIn(b"weather-chip", response.data)
 
     def test_static_assets_are_served(self):
-        for path in ("/static/style.css", "/static/app.js", "/static/weather.js"):
+        for path in (
+            "/static/style.css",
+            "/static/app.js",
+            "/static/weather.js",
+            "/static/snow-cards.js",
+            "/static/snow-cap.svg",
+        ):
             with self.client.get(path) as response:
                 self.assertEqual(response.status_code, 200)
+
+    def test_interactive_card_snow_markup_is_present(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        page = response.data.decode("utf-8")
+        self.assertIn('data-season="', page)
+        self.assertIn("snow-cards.js", page)
+        self.assertIn("data-snow-texture=", page)
+        self.assertIn("/static/snow-cap.svg", page)
+        # The script must run after the DOM and weather script are available.
+        self.assertLess(page.index("weather.js"), page.index("snow-cards.js"))
+        self.assertLess(page.index("snow-cards.js"), page.index("app.js"))
 
     def test_seasons_and_winter_game_follow_the_month(self):
         expected = {
